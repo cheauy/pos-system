@@ -27,7 +27,7 @@ test("Gemini rails load two distinct approved units on desktop only and never re
   const originals = new Map(["window", "document", "IS_REACT_ACT_ENVIRONMENT"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   try {
     for (const width of [390, 1279, 1280, 1920]) {
-      const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mail.tenh-pos.com/gemini" });
+      const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mailbox.app/gemini" });
       dom.window.innerWidth = width;
       for (const key of originals.keys()) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: key === "IS_REACT_ACT_ENVIRONMENT" ? true : dom.window[key] });
       const imports = { react: React, "react/jsx-runtime": jsx };
@@ -38,7 +38,7 @@ test("Gemini rails load two distinct approved units on desktop only and never re
         await React.act(async () => root.render(React.createElement(rails.default)));
         const frames = [...dom.window.document.querySelectorAll("iframe")];
         assert.equal(frames.length, width >= 1280 ? 2 : 0);
-        if (frames.length) assert.deepEqual(frames.map(frame => frame.src), ["https://tenh-temp-mail.vercel.app/ads/sidebar-600.html", "https://tenh-temp-mail.vercel.app/ads/sidebar-300.html"]);
+        if (frames.length) assert.deepEqual(frames.map(frame => frame.src), ["https://temp-mailbox-two.vercel.app/ads/sidebar-600.html", "https://temp-mailbox-two.vercel.app/ads/sidebar-300.html"]);
         dom.window.innerWidth = width >= 1280 ? 390 : 1920;
         await React.act(async () => { dom.window.dispatchEvent(new dom.window.Event("resize")); root.render(React.createElement(rails.default)); });
         assert.deepEqual([...dom.window.document.querySelectorAll("iframe")], frames);
@@ -66,10 +66,10 @@ test("Gemini rails load two distinct approved units on desktop only and never re
   }
 });
 
-test("actual inbox polling, message arrival and emptying preserve all three ad frames", async (t) => {
-  const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mail.tenh-pos.com", pretendToBeVisual: true });
+test("actual inbox polling, message arrival and emptying preserve homepage ad frames below live inbox", async (t) => {
+  const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mailbox.app", pretendToBeVisual: true });
   const originals = new Map();
-  for (const key of ["window", "document", "localStorage", "IS_REACT_ACT_ENVIRONMENT"]) {
+  for (const key of ["window", "document", "localStorage", "navigator", "IS_REACT_ACT_ENVIRONMENT"]) {
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: key === "IS_REACT_ACT_ENVIRONMENT" ? true : dom.window[key] });
   }
@@ -80,13 +80,13 @@ test("actual inbox polling, message arrival and emptying preserve all three ad f
     ...baseImports, "next/dynamic": { default: () => reader.default },
     "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children) },
     "../lib/username.ts": { fallbackUsername: () => "alex.smith42", fetchRealisticUsername: async () => "alex.smith42" },
-    "./AdSlot": ads, "./Modal": { default: () => null }, "./DomainStatusPanel": { default: () => null },
+    "./AdSlot": ads, "./Modal": { default: () => null },
   });
   const originalFetch = globalThis.fetch;
   let polls = 0;
   globalThis.fetch = async () => {
     polls++;
-    const emails = [2, 3, 5].includes(polls) ? [{ id: String(polls), recipient: "alex.smith42@loeuklabs.site", sender: "test@example.com", subject: `Message ${polls}`, text: "Code 004201", html: "", otp_code: "004201", timestamp: Date.now() }] : [];
+    const emails = [2, 3, 5].includes(polls) ? [{ id: String(polls), recipient: "alex.smith42@tumnob.site", sender: "test@example.com", subject: `Message ${polls}`, text: "Code 004201", html: "", otp_code: "004201", timestamp: Date.now() }] : [];
     return Response.json({ emails, deliveryReady: true });
   };
   const root = createRoot(dom.window.document.getElementById("root"));
@@ -96,20 +96,43 @@ test("actual inbox polling, message arrival and emptying preserve all three ad f
     t.mock.timers.enable({ apis: ["setTimeout"] });
     await React.act(async () => root.render(React.createElement(React.Fragment, null, React.createElement(app.default), React.createElement(ads.default, { id: "native-banner", width: 1200, height: 320, label: "Advertisement", format: "native" }))));
     const frames = [...dom.window.document.querySelectorAll(".ad-frame")];
-    assert.equal(frames.length, 3);
-    assert.deepEqual(frames.map(frame => frame.getAttribute("src")), ["https://tenh-temp-mail.vercel.app/ads/leaderboard.html?size=desktop", "https://tenh-temp-mail.vercel.app/ads/inbox.html", "https://tenh-temp-mail.vercel.app/ads/native.html"]);
+    assert.equal(frames.length, 2);
+    assert.equal(dom.window.document.querySelector("#reader-ad"), null);
+    assert.equal(dom.window.document.querySelector("#domain-status"), null);
+    assert.equal(dom.window.document.querySelector(".header-domain-status"), null);
+    assert.equal(dom.window.document.querySelector(".header-menu"), null);
+    const workspace = dom.window.document.querySelector(".mail-workspace");
+    const leaderboard = dom.window.document.querySelector(".ad-leaderboard");
+    assert.ok(workspace && leaderboard && (workspace.compareDocumentPosition(leaderboard) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING));
+    assert.match(dom.window.document.querySelector('[role="timer"]')?.textContent ?? "", /\d{2}:\d{2}/);
+    assert.equal(dom.window.document.querySelector(".domain-name")?.textContent, "tumnob.site");
+    assert.ok(dom.window.document.querySelector(".crt-screen"));
+    assert.equal(dom.window.document.querySelectorAll(".powerup-card").length, 4);
+    assert.equal(dom.window.document.querySelectorAll(".howto-card").length, 3);
+    assert.equal(dom.window.document.querySelectorAll(".quest-item").length, 4);
+    assert.deepEqual(frames.map(frame => frame.getAttribute("src")), ["https://temp-mailbox-two.vercel.app/ads/leaderboard.html?size=desktop", "https://temp-mailbox-two.vercel.app/ads/native.html"]);
     assert.ok(frames.every(frame => new URL(frame.src).origin !== dom.window.location.origin));
     assert.ok(frames.every(frame => frame.getAttribute("sandbox").includes("allow-same-origin")));
     observer.observe(dom.window.document.body, { subtree: true, attributes: true, attributeFilter: ["src", "srcdoc"] });
     for (const tick of [250, 4000, 4000, 4000, 4000]) {
       await React.act(async () => t.mock.timers.tick(tick));
       const current = [...dom.window.document.querySelectorAll(".ad-frame")];
-      assert.equal(current.length, 3);
+      assert.equal(current.length, 2);
       current.forEach((frame, index) => assert.equal(frame, frames[index]));
     }
     assert.equal(polls, 5);
     assert.equal(mutations.length, 0, "polling must not change iframe src or srcdoc");
     assert.match(dom.window.document.body.textContent, /Message 5/);
+    assert.ok(dom.window.document.querySelector(".new-loot-badge"));
+    assert.equal(dom.window.document.querySelector('[data-testid="otp-hero-code"]')?.textContent, "004201");
+    Object.defineProperty(dom.window.navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+    await React.act(async () => { dom.window.document.querySelector(".copy-email").click(); });
+    assert.match(dom.window.document.querySelector(".hud-xp-points")?.textContent ?? "", /50 XP/);
+    await React.act(async () => { dom.window.document.querySelector(".otp-hero-copy").click(); });
+    assert.match(dom.window.document.querySelector(".hud-xp-points")?.textContent ?? "", /80 XP/);
+    await React.act(async () => { dom.window.document.querySelector(".copy-email").click(); });
+    assert.match(dom.window.document.querySelector(".hud-xp-points")?.textContent ?? "", /130 XP/);
+    assert.match(dom.window.document.querySelector(".hud-level-badge")?.textContent ?? "", /2/);
   } finally {
     observer.disconnect();
     await React.act(async () => root.unmount());
@@ -128,7 +151,7 @@ test("responsive banners select one approved tag without loading advertising in 
   const loader = readFileSync(new URL("../public/ads/banner.js", import.meta.url), "utf8");
   for (const [key, width] of [["048b77a3941fe2077fd51fe8629f5846", 728], ["1c8db8cef79dec02d56266967c1adc1e", 320]]) {
     // External resources are disabled: no Adsterra requests or impressions in tests.
-    const dom = new JSDOM(html, { url: `https://tenh-temp-mail.vercel.app/ads/leaderboard.html?size=${width === 728 ? "desktop" : "mobile"}`, runScripts: "dangerously", beforeParse: window => { window.innerWidth = 0; } });
+    const dom = new JSDOM(html, { url: `https://temp-mailbox-two.vercel.app/ads/leaderboard.html?size=${width === 728 ? "desktop" : "mobile"}`, runScripts: "dangerously", beforeParse: window => { window.innerWidth = 0; } });
     try {
       assert.equal(dom.window.atOptions.key, key);
       assert.equal(dom.window.atOptions.width, width);
@@ -144,11 +167,11 @@ test("responsive banners select one approved tag without loading advertising in 
   const policy = ads.headers.find(header => header.key === "Content-Security-Policy").value;
   assert.match(policy, /sandbox allow-scripts/);
   assert.match(policy, /allow-same-origin/);
-  assert.match(policy, /frame-ancestors 'self' https:\/\/temp-mail\.tenh-pos\.com;/);
+  assert.match(policy, /frame-ancestors 'self' https:\/\/temp-mailbox\.app;/);
   assert.ok(!ads.headers.some(header => header.key === "X-Frame-Options"));
   const redirects = await nextConfig.redirects();
-  assert.deepEqual(redirects[0].has, [{ type: "host", value: "temp-mail.tenh-pos.com" }]);
-  assert.equal(redirects[0].destination, "https://tenh-temp-mail.vercel.app/ads/:path*");
+  assert.deepEqual(redirects[0].has, [{ type: "host", value: "temp-mailbox.app" }]);
+  assert.equal(redirects[0].destination, "https://temp-mailbox-two.vercel.app/ads/:path*");
 });
 
 test("narrow ad documents scale their existing creative without replacing or reloading it", () => {
@@ -180,7 +203,7 @@ test("narrow ad documents scale their existing creative without replacing or rel
 });
 
 test("blocked slots stay collapsed and readiness is accepted only from their own origin and frame", async (t) => {
-  const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mail.tenh-pos.com" });
+  const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mailbox.app" });
   const style = dom.window.document.createElement("style");
   style.textContent = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
   dom.window.document.head.appendChild(style);
@@ -203,17 +226,17 @@ test("blocked slots stay collapsed and readiness is accepted only from their own
     assert.equal(slot.dataset.adState, "unavailable");
     assert.equal(dom.window.getComputedStyle(slot).height, "0px");
     assert.equal(dom.window.getComputedStyle(slot).marginTop, "0px");
-    const send = async (origin, source, height) => React.act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent("message", { origin, source, data: { type: "tenh-ad-state", visible: true, height } })));
+    const send = async (origin, source, height) => React.act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent("message", { origin, source, data: { type: "temp-mailbox-ad-state", visible: true, height } })));
     await send("https://example.com", frame.contentWindow, 50);
-    await send("https://tenh-temp-mail.vercel.app", dom.window, 50);
-    await send("https://tenh-temp-mail.vercel.app", frame.contentWindow, 9999);
+    await send("https://temp-mailbox-two.vercel.app", dom.window, 50);
+    await send("https://temp-mailbox-two.vercel.app", frame.contentWindow, 9999);
     assert.equal(slot.dataset.adState, "unavailable");
-    await send("https://tenh-temp-mail.vercel.app", frame.contentWindow, 50);
+    await send("https://temp-mailbox-two.vercel.app", frame.contentWindow, 50);
     assert.equal(slot.dataset.adState, "ready");
     assert.equal(slot.getAttribute("aria-hidden"), "false");
     assert.equal(dom.window.document.querySelector("iframe"), frame);
     assert.equal(frame.getAttribute("height"), "50");
-    await React.act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent("message", { origin: "https://tenh-temp-mail.vercel.app", source: frame.contentWindow, data: { type: "tenh-ad-state", visible: false, height: 0 } })));
+    await React.act(async () => dom.window.dispatchEvent(new dom.window.MessageEvent("message", { origin: "https://temp-mailbox-two.vercel.app", source: frame.contentWindow, data: { type: "temp-mailbox-ad-state", visible: false, height: 0 } })));
     assert.equal(slot.dataset.adState, "unavailable");
     assert.equal(dom.window.document.querySelector("iframe"), frame);
   } finally {
@@ -228,7 +251,7 @@ test("blocked slots stay collapsed and readiness is accepted only from their own
 });
 
 test("creative reporting ignores empty frames and tracking pixels and sends dimensions without reloading", async () => {
-  const dom = new JSDOM("<body><iframe></iframe></body>", { runScripts: "dangerously", url: "https://tenh-temp-mail.vercel.app/ads/inbox.html" });
+  const dom = new JSDOM("<body><iframe></iframe></body>", { runScripts: "dangerously", url: "https://temp-mailbox-two.vercel.app/ads/inbox.html" });
   const messages = [];
   dom.window.ResizeObserver = class { observe() {} };
   dom.window.postMessage = (data, origin) => messages.push({ data, origin });
@@ -247,14 +270,14 @@ test("creative reporting ignores empty frames and tracking pixels and sends dime
     Object.defineProperties(image, { naturalWidth: { value: 300 }, naturalHeight: { value: 250 } });
     image.dispatchEvent(new dom.window.Event("load"));
     await new Promise(setImmediate);
-    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ data: { type: "tenh-ad-state", visible: true, height: 250 }, origin: "https://temp-mail.tenh-pos.com" }]);
+    assert.deepEqual(JSON.parse(JSON.stringify(messages)), [{ data: { type: "temp-mailbox-ad-state", visible: true, height: 250 }, origin: "https://temp-mailbox.app" }]);
     dom.window.dispatchEvent(new dom.window.Event("resize"));
     await new Promise(setImmediate);
     assert.equal(messages.length, 1);
     assert.equal(dom.window.document.querySelector("iframe"), frame);
     image.remove();
     await new Promise(setImmediate);
-    assert.deepEqual(JSON.parse(JSON.stringify(messages[1])), { data: { type: "tenh-ad-state", visible: false, height: 0 }, origin: "https://temp-mail.tenh-pos.com" });
+    assert.deepEqual(JSON.parse(JSON.stringify(messages[1])), { data: { type: "temp-mailbox-ad-state", visible: false, height: 0 }, origin: "https://temp-mailbox.app" });
     const card = dom.window.document.createElement("div");
     card.innerHTML = '<a href="//"></a><div class="native__title">A native background-image creative</div>';
     card.querySelector("a").getBoundingClientRect = () => ({ width: 280, height: 260 });

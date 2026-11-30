@@ -32,7 +32,8 @@ test("a second resolver verifies new records while the first caches NXDOMAIN", a
       return answer(url);
     };
     const report = await getDomainStatus();
-    assert.equal(fallbacks, 5);
+    assert.equal(fallbacks, 1);
+    assert.deepEqual(report.domains.map((item) => item.domain), ["tumnob.site"]);
     assert.ok(report.domains.every(item => item.status === "ready" && item.dmarc.records[0] === "v=DMARC1; p=none;"));
   } finally { globalThis.fetch = original; reset(); }
 });
@@ -43,52 +44,92 @@ test("live checks use only the whitelist, coalesce/cache DNS, and refresh privat
   const calls = [];
   try {
     globalThis.fetch = async (url, options) => { calls.push(url); assert.equal(options.cache, "no-store"); return answer(url); };
-    await recordDomainReceipt(MAIL_DOMAINS[0]);
     const [one, two] = await Promise.all([getDomainStatus(), getDomainStatus()]);
-    assert.equal(calls.length, 15);
+    assert.equal(calls.length, 3);
     assert.equal(one.checkedAt, two.checkedAt);
     assert.equal(one.backendReady, true);
     assert.ok(one.domains.every((item) => item.status === "ready"));
-    assert.ok(one.domains[0].lastReceivedAt > 0);
-    assert.equal(one.domains[1].lastReceivedAt, null);
-    await recordDomainReceipt(MAIL_DOMAINS[1]);
+    assert.equal(one.domains[0].lastReceivedAt, null);
+    await recordDomainReceipt(MAIL_DOMAINS[0]);
     const cached = await getDomainStatus();
-    assert.equal(calls.length, 15);
-    assert.ok(cached.domains[1].lastReceivedAt > 0, "receipts refresh independently of DNS cache");
+    assert.equal(calls.length, 3);
+    assert.ok(cached.domains[0].lastReceivedAt > 0, "receipts refresh independently of DNS cache");
     assert.deepEqual(cached.domains.map((item) => item.domain), [...MAIL_DOMAINS]);
     assert.equal(cached.refreshAfter - cached.checkedAt, 60_000);
     assert.ok(!JSON.stringify(cached).includes("recipient"));
     await assert.rejects(recordDomainReceipt("evil.com"), /Unsupported/);
+    await assert.rejects(recordDomainReceipt("loeuklabs.site"), /Unsupported/);
     globalThis.__domainDnsCache.checkedAt -= 60_001;
     await getDomainStatus();
-    assert.equal(calls.length, 30);
+    assert.equal(calls.length, 6);
   } finally { globalThis.fetch = original; reset(); }
 });
 
 test("missing, invalid, and failed DNS checks are distinct and never report unblocked acceptance", async () => {
+  const original = globalThis.fetch;
+  const scenarios = [
+    {
+      mock: async (url) => new URL(url).searchParams.get("type") === "MX" ? Response.json({ Status: 3 }) : answer(url),
+      check: (item) => { assert.equal(item.status, "unavailable"); assert.equal(item.mx.state, "fail"); },
+    },
+    {
+      mock: async (url) => {
+        const params = new URL(url).searchParams;
+        if (params.get("type") === "TXT" && !params.get("name").startsWith("_dmarc.")) {
+          return Response.json({ Status: 0, Answer: [{ type: 16, data: '"v=spf1 include:spf.improvmx.com ~all"' }, { type: 16, data: '"v=spf1 -all"' }] });
+        }
+        return answer(url);
+      },
+      check: (item) => { assert.equal(item.spf.state, "fail"); assert.equal(item.status, "attention"); },
+    },
+    {
+      mock: async (url) => new URL(url).searchParams.get("name").startsWith("_dmarc.") ? Response.json({ Status: 3 }) : answer(url),
+      check: (item) => { assert.equal(item.dmarc.state, "warning"); assert.equal(item.status, "attention"); },
+    },
+    {
+      mock: async (url) => new URL(url).searchParams.get("type") === "MX" ? new Response("unavailable", { status: 503 }) : answer(url),
+      check: (item) => { assert.equal(item.mx.state, "unknown"); assert.equal(item.status, "unknown"); },
+    },
+    {
+      mock: async () => { throw new Error("timeout"); },
+      check: (item) => { assert.equal(item.status, "unknown"); },
+    },
+  ];
+  try {
+    for (const scenario of scenarios) {
+      reset();
+      globalThis.fetch = scenario.mock;
+      const report = await getDomainStatus();
+      scenario.check(report.domains[0]);
+      assert.ok(!JSON.stringify(report).includes("unblocked"));
+    }
+  } finally { globalThis.fetch = original; reset(); }
+});
+
+test("Cloudflare Email Routing MX and SPF records report ready status", async () => {
   reset();
   const original = globalThis.fetch;
   try {
     globalThis.fetch = async (url) => {
       const params = new URL(url).searchParams;
-      const name = params.get("name");
       const type = params.get("type");
-      if (name === MAIL_DOMAINS[0] && type === "MX") return Response.json({ Status: 3 });
-      if (name === MAIL_DOMAINS[1] && type === "TXT") return Response.json({ Status: 0, Answer: [{ type: 16, data: '"v=spf1 include:spf.improvmx.com ~all"' }, { type: 16, data: '"v=spf1 -all"' }] });
-      if (name === `_dmarc.${MAIL_DOMAINS[2]}`) return Response.json({ Status: 3 });
-      if (name === MAIL_DOMAINS[3] && type === "MX") return new Response("unavailable", { status: 503 });
-      if (name === MAIL_DOMAINS[4]) throw new Error("timeout");
-      return answer(url);
+      const name = params.get("name");
+      return Response.json({
+        Status: 0,
+        Answer: type === "MX"
+          ? [
+              { type: 15, data: "41 route1.mx.cloudflare.net." },
+              { type: 15, data: "71 route2.mx.cloudflare.net." },
+              { type: 15, data: "76 route3.mx.cloudflare.net." },
+            ]
+          : [{ type: 16, data: name.startsWith("_dmarc.") ? '"v=DMARC1; p=none;"' : '"v=spf1 include:_spf.mx.cloudflare.net ~all"' }],
+      });
     };
     const report = await getDomainStatus();
-    assert.equal(report.domains[0].status, "unavailable");
-    assert.equal(report.domains[0].mx.state, "fail");
-    assert.equal(report.domains[1].spf.state, "fail");
-    assert.equal(report.domains[1].status, "attention");
-    assert.equal(report.domains[2].dmarc.state, "warning");
-    assert.equal(report.domains[3].mx.state, "unknown");
-    assert.equal(report.domains[4].status, "unknown");
-    assert.ok(!JSON.stringify(report).includes("unblocked"));
+    assert.equal(report.domains[0].status, "ready");
+    assert.equal(report.domains[0].mx.state, "pass");
+    assert.equal(report.domains[0].spf.state, "pass");
+    assert.equal(report.domains[0].dmarc.state, "pass");
   } finally { globalThis.fetch = original; reset(); }
 });
 
@@ -99,7 +140,7 @@ test("status API disables caching, limits polling, and shows unavailable storage
   process.env.VERCEL = "1";
   try {
     globalThis.fetch = async (url) => answer(url);
-    const request = () => new Request("https://temp-mail.tenh-pos.com/api/domains/status", { headers: { "x-vercel-forwarded-for": "192.0.2.93" } });
+    const request = () => new Request("https://temp-mailbox.app/api/domains/status", { headers: { "x-vercel-forwarded-for": "192.0.2.93" } });
     const response = await GET(request());
     assert.equal(response.status, 200);
     assert.match(response.headers.get("cache-control"), /no-store/);

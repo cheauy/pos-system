@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-const AD_ORIGIN = "https://tenh-temp-mail.vercel.app";
+const AD_ORIGIN = "https://temp-mailbox-two.vercel.app";
 const subscribe = () => () => {};
 
 interface AdSlotProps {
@@ -23,7 +23,7 @@ function AdSlot({ id, width, height, label, format = "banner" }: AdSlotProps) {
     const receive = (event: MessageEvent) => {
       if (event.origin !== AD_ORIGIN || !frame.current || event.source !== frame.current.contentWindow) return;
       const data = event.data;
-      if (!data || data.type !== "tenh-ad-state" || typeof data.visible !== "boolean" || !Number.isFinite(data.height)) return;
+      if (!data || data.type !== "temp-mailbox-ad-state" || typeof data.visible !== "boolean" || !Number.isFinite(data.height)) return;
       if (!data.visible) {
         if (data.height === 0) setAd(previous => previous.status === "unavailable" ? previous : { ...previous, status: "unavailable" });
         return;

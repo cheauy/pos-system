@@ -70,9 +70,9 @@ async function redis<T>(command: (string | number)[]): Promise<T> {
   return result.result;
 }
 
-const inboxKey = (email: string) => `tenh:temp-mail:inbox:${email}`;
-const messageKey = (id: string) => `tenh:temp-mail:message:${id}`;
-const receiptKey = (domain: string) => `tenh:temp-mail:last-received:${domain}`;
+const inboxKey = (email: string) => `temp-mailbox:inbox:${email}`;
+const messageKey = (id: string) => `temp-mailbox:message:${id}`;
+const receiptKey = (domain: string) => `temp-mailbox:last-received:${domain}`;
 
 export async function recordDomainReceipt(domain: string): Promise<void> {
   if (!MAIL_DOMAINS.some((item) => item === domain)) throw new Error("Unsupported domain");
@@ -110,7 +110,7 @@ export async function addEmail(input: Omit<EmailMessage, "id"> & { id?: string }
       local overflow = redis.call('ZRANGE', KEYS[1], 0, -21)
       for _, key in ipairs(overflow) do redis.call('DEL', key) end
       redis.call('ZREMRANGEBYRANK', KEYS[1], 0, -21)
-      redis.call('EXPIRE', KEYS[1], 3600)
+      redis.call('EXPIRE', KEYS[1], ${Math.ceil(EMAIL_TTL / 1000)})
       return 1`, 2, inboxKey(recipient), messageKey(email.id), JSON.stringify(email), ttl, email.timestamp, Date.now() - EMAIL_TTL]);
   } else {
     // shortcut: memory is one-process storage; use Redis before deploying across workers or serverless instances.

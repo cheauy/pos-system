@@ -46,10 +46,14 @@ function checks(mx: string[] | null, txt: string[] | null, policy: string[] | nu
   const targets = mx?.map((item) => item.trim().split(/\s+/).at(-1)?.toLowerCase().replace(/\.$/, ""));
   const spf = txt?.filter((item) => /^v=spf1(?:\s|$)/i.test(item)) ?? [];
   const dmarc = policy?.filter((item) => /^v=DMARC1(?:\s*;|$)/i.test(item)) ?? [];
+  const hasImprovMx = targets?.length === 2 && targets.includes("mx1.improvmx.com") && targets.includes("mx2.improvmx.com");
+  const hasCloudflareMx = Boolean(
+    targets && targets.length >= 2 && targets.every((host) => Boolean(host && /^route\d+\.mx\.cloudflare\.net$/.test(host))),
+  );
   const mxCheck: DnsCheck = { records: mx ?? [], state: mx === null ? "unknown" : !mx.length ? "fail"
-    : targets?.length === 2 && targets.includes("mx1.improvmx.com") && targets.includes("mx2.improvmx.com") ? "pass" : "warning" };
+    : (hasImprovMx || hasCloudflareMx) ? "pass" : "warning" };
   const spfCheck: DnsCheck = { records: spf, state: txt === null ? "unknown" : spf.length > 1 ? "fail"
-    : spf.length === 1 && /(?:^|\s)include:spf\.improvmx\.com(?:\s|$)/i.test(spf[0]) ? "pass" : "warning" };
+    : spf.length === 1 && /(?:^|\s)include:(?:spf\.improvmx\.com|_spf\.mx\.cloudflare\.net)(?:\s|$)/i.test(spf[0]) ? "pass" : "warning" };
   const dmarcCheck: DnsCheck = { records: dmarc, state: policy === null ? "unknown" : dmarc.length > 1 ? "fail"
     : dmarc.length === 1 && /;\s*p=(?:none|quarantine|reject)\s*(?:;|$)/i.test(dmarc[0]) ? "pass" : "warning" };
   const all = [mxCheck, spfCheck, dmarcCheck];

@@ -1,13 +1,9 @@
 export const MAIL_DOMAINS = [
-  "loeuklabs.site",
-  "mekhalatech.site",
   "tumnob.site",
-  "helenbl.site",
-  "honey-wellaerospace.site",
 ] as const;
 
-export const SITE_URL = "https://temp-mail.tenh-pos.com";
-export const EMAIL_TTL = 60 * 60 * 1000;
+export const SITE_URL = "https://temp-mailbox.app";
+export const EMAIL_TTL = 10 * 60 * 1000;
 
 export function normalizeEmail(value: unknown): string | null {
   if (typeof value !== "string") return null;

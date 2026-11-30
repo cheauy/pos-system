@@ -12,8 +12,8 @@ mock.module("next/server.js", { namedExports: { NextResponse, after: (callback) 
 const { GET, POST, DELETE } = await import("../src/app/api/webhook/improvmx/route.ts");
 const flushBackground = async () => { for (const task of backgroundTasks.splice(0)) await task(); };
 
-const base = "https://temp-mail.tenh-pos.com/api/webhook/improvmx";
-const recipient = "tester@loeuklabs.site";
+const base = "https://temp-mailbox.app/api/webhook/improvmx";
+const recipient = "tester@tumnob.site";
 const fixture = (overrides = {}) => ({
   recipient, sender: "verify@example.com", subject: "Your verification code is 849201", text: "Your code is 849201",
   html: "<p>Your code is <b>849201</b></p>", timestamp: Date.now(), otp_code: "849201", ...overrides,
@@ -39,9 +39,11 @@ test("OTP extraction prioritizes context and preserves leading zeroes", () => {
   ]) assert.equal(extractOTP(subject, body), expected, `${subject} / ${body}`);
 });
 
-test("only supported normalized addresses are accepted", () => {
+test("only supported normalized addresses are accepted and TTL is 10 minutes", () => {
+  assert.deepEqual([...MAIL_DOMAINS], ["tumnob.site"]);
+  assert.equal(EMAIL_TTL, 10 * 60 * 1000);
   for (const domain of MAIL_DOMAINS) assert.equal(normalizeEmail(` Test.A-1@${domain.toUpperCase()} `), `test.a-1@${domain}`);
-  for (const value of [null, 123, "a@evil.com", "a@loeuklabs.site@evil.com", "../@loeuklabs.site", "a..b@loeuklabs.site", ".a@loeuklabs.site", `${"a".repeat(65)}@loeuklabs.site`]) assert.equal(normalizeEmail(value), null);
+  for (const value of [null, 123, "a@evil.com", "a@loeuklabs.site", "a@mekhalatech.site", "a@helenbl.site", "a@honey-wellaerospace.site", "a@tumnob.site@evil.com", "../@tumnob.site", "a..b@tumnob.site", ".a@tumnob.site", `${"a".repeat(65)}@tumnob.site`]) assert.equal(normalizeEmail(value), null);
 });
 
 test("real ImprovMX object addresses, envelope, multi-recipient and timestamps", () => {
@@ -83,7 +85,7 @@ test("webhook optional secret, legacy authentication, domain whitelist, size gua
     const unsigned = new Request(base, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(fixture()) });
     assert.equal((await POST(unsigned)).status, 200);
     await flushBackground();
-    assert.ok(globalThis.__domainReceipts.get("loeuklabs.site") > 0);
+    assert.ok(globalThis.__domainReceipts.get("tumnob.site") > 0);
     process.env.IMPROVMX_WEBHOOK_SECRET = "test-secret";
     assert.equal(authenticWebhook("no", "test-secret"), false);
     assert.equal(authenticWebhook("test-secret", "test-secret"), true);
@@ -92,8 +94,9 @@ test("webhook optional secret, legacy authentication, domain whitelist, size gua
     assert.equal((await post("{}", "text/plain")).status, 415);
     assert.equal((await post("broken json")).status, 400);
     assert.equal((await post(JSON.stringify({ ...fixture(), recipient: "a@evil.com" }))).status, 403);
+    assert.equal((await post(JSON.stringify({ ...fixture(), recipient: "a@loeuklabs.site" }))).status, 403);
     assert.equal((await post(JSON.stringify({ ...fixture(), recipient: [recipient, "a@evil.com"] }))).status, 403);
-    assert.equal((await post(JSON.stringify({ ...fixture(), recipient: "a@sub.loeuklabs.site" }))).status, 403);
+    assert.equal((await post(JSON.stringify({ ...fixture(), recipient: "a@sub.tumnob.site" }))).status, 403);
     assert.equal((await post("x".repeat(1024 * 1024 + 1))).status, 200);
     await clearInbox(recipient);
     const payload = JSON.stringify({ ...fixture(), "message-id": "retry-safe" });
@@ -129,7 +132,7 @@ test("removed demo parameter cannot create messages; delete validates origin", a
   await addEmail(fixture());
   assert.equal((await DELETE(new Request(`${base}?email=${recipient}`, { method: "DELETE", headers: { origin: "https://evil.com" } }))).status, 403);
   assert.equal((await getEmailsByRecipient(recipient)).length, 1);
-  assert.equal((await DELETE(new Request(`${base}?email=${recipient}`, { method: "DELETE", headers: { origin: "https://temp-mail.tenh-pos.com" } }))).status, 200);
+  assert.equal((await DELETE(new Request(`${base}?email=${recipient}`, { method: "DELETE", headers: { origin: "https://temp-mailbox.app" } }))).status, 200);
   assert.equal((await getEmailsByRecipient(recipient)).length, 0);
 });
 
@@ -146,14 +149,14 @@ test("heavy bodies truncate by bytes and attachment fields are discarded", () =>
   assert.equal(extractOTP(parsed.subject, parsed.text), "849201");
 });
 
-test("inbox limits evict oldest timestamps globally and per recipient, and expire after one hour", async () => {
+test("inbox limits evict oldest timestamps globally and per recipient, and expire after 10 minutes", async () => {
   globalThis.__emailStore.clear();
   const now = Date.now();
   for (let i = 0; i < 21; i++) await addEmail(fixture({ id: `cap-${i}`, timestamp: now - 1000 + i }));
   assert.equal((await getEmailsByRecipient(recipient)).length, 20);
   assert.equal(await getEmailById("cap-0"), null);
   globalThis.__emailStore.clear();
-  for (let i = 0; i < 2000; i++) globalThis.__emailStore.set(`global-${i}`, fixture({ id: `global-${i}`, recipient: `user${i}@loeuklabs.site`, timestamp: now - (i === 1999 ? 3000 : 1000) }));
+  for (let i = 0; i < 2000; i++) globalThis.__emailStore.set(`global-${i}`, fixture({ id: `global-${i}`, recipient: `user${i}@tumnob.site`, timestamp: now - (i === 1999 ? 3000 : 1000) }));
   await addEmail(fixture({ id: "new-global" }));
   assert.equal(globalThis.__emailStore.size, 2000);
   assert.equal(await getEmailById("global-1999"), null, "evicts oldest timestamp, not insertion order");
@@ -186,7 +189,7 @@ test("Redis errors fail without silently falling back to separate instance memor
     assert.equal(calls[0][0], "EVAL");
     assert.match(calls[0][1], /EXPIRE/);
     assert.match(calls[0][1], /ZREMRANGEBYRANK/);
-    assert.equal(calls[0][4], "tenh:temp-mail:message:redis-id");
+    assert.equal(calls[0][4], "temp-mailbox:message:redis-id");
     globalThis.fetch = async () => new Response("unavailable", { status: 503 });
     await assert.rejects(addEmail(fixture()), /unavailable/);
     await assert.rejects(getEmailsByRecipient(recipient), /unavailable/);

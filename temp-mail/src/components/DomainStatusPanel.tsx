@@ -9,13 +9,13 @@ import type { Language } from "../lib/i18n.ts";
 const text = {
   en: {
     title: "Live Domain Deliverability Status",
-    refresh: "Check domains", checking: "Checking…", ready: "Verified", attention: "Not verified", unavailable: "Down", unknown: "Not verified",
-    select: "Use domain",
+    refresh: "Check domain", checking: "Checking…", ready: "Verified", attention: "Not verified", unavailable: "Down", unknown: "Not verified",
+    select: "Active domain",
   },
   km: {
     title: "ស្ថានភាពទទួលអ៊ីមែលដូមែនផ្ទាល់",
     refresh: "ពិនិត្យដូមែន", checking: "កំពុងពិនិត្យ…", ready: "បានផ្ទៀងផ្ទាត់", attention: "មិនទាន់ផ្ទៀងផ្ទាត់", unavailable: "មិនអាចប្រើបាន", unknown: "មិនទាន់ផ្ទៀងផ្ទាត់",
-    select: "ប្រើដូមែន",
+    select: "ដូមែនសកម្ម",
   },
 };
 

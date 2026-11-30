@@ -38,7 +38,7 @@
     if (!hasCreative(document)) {
       if (lastHeight) {
         lastHeight = 0;
-        window.parent.postMessage({ type: "tenh-ad-state", visible: false, height: 0 }, "https://temp-mail.tenh-pos.com");
+        window.parent.postMessage({ type: "temp-mailbox-ad-state", visible: false, height: 0 }, "https://temp-mailbox.app");
       }
       return;
     }
@@ -46,7 +46,7 @@
     if (height < 20 || height === lastHeight) return;
     lastHeight = height;
     // Send dimensions only; no message content, mailbox address or visitor identifiers.
-    window.parent.postMessage({ type: "tenh-ad-state", visible: true, height }, "https://temp-mail.tenh-pos.com");
+    window.parent.postMessage({ type: "temp-mailbox-ad-state", visible: true, height }, "https://temp-mailbox.app");
   }
 
   resize.observe(document.body);

@@ -2,3 +2,4 @@
 tests/
 *.tsbuildinfo
 README.md
+cloudflare-email-worker/

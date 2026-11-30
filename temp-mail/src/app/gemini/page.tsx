@@ -16,7 +16,7 @@ import photo10 from "../../../public/gemini/photo-10.png";
 import photo11 from "../../../public/gemini/photo-11.png";
 
 export const metadata = pageMetadata(
-  "Gemini AI Pro 12month & 24month | Tenh Temp Mail",
+  "Gemini AI Pro 12month & 24month | Temp Mailbox",
   "Gemini AI Pro photo gallery with numbered screenshots and payment-card identifiers hidden.",
   "/gemini",
 );
@@ -38,8 +38,10 @@ const photos = [
 export default function GeminiGuide() {
   return <div className="app-shell">
     <header className="site-header">
-      <Link className="brand" href="/" aria-label="Tenh Temp Mail"><span className="brand-mark"><Mail size={22} /></span><span><span className="brand-title"><strong>Tenh<span>Mail</span></strong></span><small>Instant OTP Inbox</small></span></Link>
-      <nav className="header-menu" aria-label="Main navigation"><Link className="header-menu-link" href="/">Temp Mail</Link><Link className="header-menu-link" href="/gemini" aria-current="page"><Sparkles size={15} />Gemini</Link></nav>
+      <div className="header-inner">
+        <Link className="brand" href="/" aria-label="Temp Mailbox"><span className="brand-mark"><Mail size={24} /></span><span><span className="brand-title"><strong>Temp<span>Mailbox</span></strong></span><small>Instant OTP Inbox</small></span></Link>
+        <nav className="header-menu" aria-label="Main navigation"><Link className="header-menu-link" href="/">Temp Mail</Link><Link className="header-menu-link" href="/gemini" aria-current="page"><Sparkles size={15} />Gemini</Link></nav>
+      </div>
     </header>
     <div className="gemini-layout">
     <GeminiAds />
@@ -63,12 +65,12 @@ export default function GeminiGuide() {
            </>}
 
             {index === 3 && <>
-           <p>Seeing the "Injection Mounted · 12 Months"  and click Click the Get Google AI Pro</p>
+           <p>Seeing the &quot;Injection Mounted · 12 Months&quot;  and click Click the Get Google AI Pro</p>
           
            </>}
 
            {index === 4 && <>
-           <p>Select "Add card"  Make sure Fill US Billing address use  this 97201 ZIP code  
+           <p>Select &quot;Add card&quot;  Make sure Fill US Billing address use  this 97201 ZIP code  
 </p>
           
            </>}
