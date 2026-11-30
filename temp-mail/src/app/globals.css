@@ -13,7 +13,7 @@
   --border-soft: #cfd6f0;
   --accent: #5646f5;
   --accent-dark: #3829c7;
-  --green: #098b5b;
+  --green: #067048;
   --green-bright: #10b981;
   --green-dark: #066341;
   --green-bg: #e2faef;
@@ -898,7 +898,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .footer-brand { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; font-weight: 700; color: var(--text); }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-.footer-domain { display: flex; gap: 5px; align-items: center; opacity: .7; font-size: 11px; font-family: var(--font-mono), monospace; }
+.footer-domain { display: flex; gap: 5px; align-items: center; font-size: 11px; font-family: var(--font-mono), monospace; }
 
 .modal {
   position: fixed;

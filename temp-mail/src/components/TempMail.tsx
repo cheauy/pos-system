@@ -204,7 +204,7 @@ function WorkspaceShell(props: WorkspaceShellProps) {
     <div className="app-shell" lang={language} data-theme={theme}>
       <header className="site-header hud-header">
         <div className="header-inner hud-inner">
-          <Link className="brand" href="/" aria-label="Temp Mailbox">
+          <Link className="brand" href="/">
             <span className="brand-mark"><Gamepad2 size={24} /></span>
             <span>
               <span className="brand-title"><strong>Temp<span>Mailbox</span></strong><span className="otp-ready"><Zap size={11} />10M ARCADE</span></span>
@@ -253,13 +253,14 @@ function WorkspaceShell(props: WorkspaceShellProps) {
             <span className={`console-led${expired ? " is-expired" : ""}`}><span className="status-dot pulse" />{expired ? t.crtExpired : t.crtOnline}</span>
           </div>
 
-          <div className={`crt-screen${expired ? " is-expired" : ""}`} onClick={() => { if (email) onCopy(email, "address"); }} role="button" tabIndex={0} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && email) { e.preventDefault(); onCopy(email, "address"); } }} aria-label={`${t.copy}: ${email ?? t.invalid}`}>
+          <div className={`crt-screen${expired ? " is-expired" : ""}`} onClick={() => { if (email) onCopy(email, "address"); }} role="button" tabIndex={0} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && email) { e.preventDefault(); onCopy(email, "address"); } }}>
             <div className="crt-topbar">
               <span>{t.crtChannel}</span>
               <span>{copied === email ? `${t.copied} +50 XP` : "@tumnob.site"}</span>
             </div>
             <div className="crt-address-line">
-              <span className="crt-prompt">&gt;</span>
+              <span className="sr-only">{t.copy}: </span>
+              <span className="crt-prompt" aria-hidden="true">&gt;</span>
               <span className="crt-address">{email ?? t.invalid}</span>
               <span className="crt-cursor" aria-hidden="true">_</span>
             </div>
@@ -275,7 +276,7 @@ function WorkspaceShell(props: WorkspaceShellProps) {
           <div className="console-input-row">
             <div className="address-input">
               <label className="custom-name-tag" htmlFor="username">{t.customNameHint}</label>
-              <input id="username" value={username} disabled={!interactive || generating} onChange={(event) => onUsernameChange(event.target.value.toLowerCase())} maxLength={64} spellCheck={false} autoCapitalize="none" autoComplete="off" aria-invalid={!email} aria-describedby={!email ? "address-error" : undefined} />
+              <input id="username" value={username} disabled={!interactive || generating} onChange={(event) => onUsernameChange(event.target.value.toLowerCase())} maxLength={64} spellCheck={false} autoCapitalize="none" autoComplete="off" aria-label={t.customNameHint} aria-invalid={!email} aria-describedby={!email ? "address-error" : undefined} />
               <div className="domain-input domain-locked" aria-label={t.domain}><span className="at-sign">@</span><span className="domain-name">{DOMAIN}</span></div>
             </div>
           </div>
