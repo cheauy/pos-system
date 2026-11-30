@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INFO_PAGES } from "../../lib/site-content.ts";
 import { translations } from "../../lib/i18n.ts";
-import { pageMetadata } from "../../lib/seo.ts";
+import { breadcrumbSchema, pageMetadata } from "../../lib/seo.ts";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return INFO_PAGES.map(page => ({ info: page.slug })); }
@@ -19,7 +19,11 @@ export default async function InformationPage({ params }: { params: Promise<{ in
   const { info } = await params;
   const page = INFO_PAGES.find(page => page.slug === info);
   if (!page) notFound();
-  return <main className="editorial-container information-page"><Link className="editorial-link" href="/">← Back to Temp Mailbox</Link>
+  const breadcrumbs = breadcrumbSchema([
+    { name: "Temp Mailbox", path: "/" },
+    { name: translations.en[page.section], path: `/${page.slug}` },
+  ]);
+  return <main className="editorial-container information-page"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, "\\u003c") }} /><Link className="editorial-link" href="/">← Back to Temp Mailbox</Link>
     <article className="editorial-card"><h1>{translations.en[page.section]}</h1><p className="updated-date">Last updated November 30, 2026</p>
       <section className="policy-language" lang="en" aria-label="English">{translations.en[`${page.section}Text`].map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>
       <section className="policy-language" lang="km" aria-label="ខ្មែរ"><h2>{translations.km[page.section]}</h2>{translations.km[`${page.section}Text`].map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>

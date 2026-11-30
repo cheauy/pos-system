@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, Sparkles } from "lucide-react";
-import { pageMetadata } from "../../lib/seo.ts";
+import { breadcrumbSchema, pageMetadata } from "../../lib/seo.ts";
 import GeminiAds from "../../components/GeminiAds";
 import photo01 from "../../../public/gemini/photo-01.png";
 import photo02 from "../../../public/gemini/photo-02.png";
@@ -35,8 +35,14 @@ const photos = [
   { title: "Updated membership view", image: photo11 },
 ];
 
+const geminiBreadcrumbs = breadcrumbSchema([
+  { name: "Temp Mailbox", path: "/" },
+  { name: "Gemini AI Pro 12month & 24month", path: "/gemini" },
+]);
+
 export default function GeminiGuide() {
   return <div className="app-shell">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(geminiBreadcrumbs).replace(/</g, "\\u003c") }} />
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" href="/" aria-label="Temp Mailbox"><span className="brand-mark"><Mail size={24} /></span><span><span className="brand-title"><strong>Temp<span>Mailbox</span></strong></span><small>Instant OTP Inbox</small></span></Link>
@@ -51,7 +57,7 @@ export default function GeminiGuide() {
         <article className="editorial-card gemini-step" id={`step-${index + 1}`} aria-labelledby={`step-title-${index + 1}`}>
           <h2 id={`step-title-${index + 1}`}><strong>Step {index + 1}: {photo.title}</strong></h2>
           {index === 0 && <><p>Go to <a href="https://one.google.com/" target="_blank" rel="noopener noreferrer">one.google.com</a> using your web browser and sign in with your Google account.</p><p>Click <strong>Settings</strong> on the left menu, then click <strong>Change membership plan</strong>.</p></>}
-           {index === 1 && <><p>Go to Telegram channel <a href="https://t.me/tenhteachnology/" target="_blank" rel="noopener noreferrer"></a> and download the extension and  unpacked folder</p>
+           {index === 1 && <><p>Go to Telegram channel <a href="https://t.me/tenhteachnology/" target="_blank" rel="noopener noreferrer">@tenhteachnology</a> and download the extension and  unpacked folder</p>
            <p>Look at the top-right corner of the Extensions page and toggle on the Developer mode switch .</p>
             <p>Open Google Chrome, type chrome://extensions/ in the address bar, and press Enter (or click the three-dot menu - Extensions - Manage Extensions).</p>
             <p>Drag and Drop the Extension</p>

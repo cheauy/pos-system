@@ -16,6 +16,8 @@ const config: NextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ] }, { source: "/:path((?!ads/|tg(?:/|$)).*)", headers: [
       { key: "X-Frame-Options", value: "DENY" },
+    ] }, { source: "/:path((?!ads/).*)", has: [{ type: "host", value: "temp-mailbox-two.vercel.app" }], headers: [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
     ] }, { source: "/tg", headers: [
       { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://t.me" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

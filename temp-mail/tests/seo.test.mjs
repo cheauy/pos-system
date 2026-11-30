@@ -55,3 +55,22 @@ test("canonical metadata and crawl files contain only public, canonical pages", 
   assert.equal(robots().sitemap, `${SITE_URL}/sitemap.xml`);
   assert.deepEqual(robots().rules.disallow, ["/api/", "/ads/"]);
 });
+
+test("duplicate vercel alias is noindexed while primary domain stays indexable and structured data is valid", async () => {
+  const { default: nextConfig } = await import("../next.config.ts");
+  const { breadcrumbSchema } = await import("../src/lib/seo.ts");
+  const rules = await nextConfig.headers();
+  const aliasRule = rules.find(
+    (rule) => Array.isArray(rule.has) && rule.has.some((cond) => cond.type === "host" && cond.value === "temp-mailbox-two.vercel.app"),
+  );
+  assert.ok(aliasRule);
+  assert.equal(aliasRule.headers.find((h) => h.key === "X-Robots-Tag")?.value, "noindex, nofollow");
+  assert.equal(webApplicationSchema.softwareHelp, `${SITE_URL}/guides/disposable-email-testing`);
+  const crumbs = breadcrumbSchema([
+    { name: "Temp Mailbox", path: "/" },
+    { name: "Guide", path: "/guides/disposable-email-testing" },
+  ]);
+  assert.equal(crumbs["@type"], "BreadcrumbList");
+  assert.equal(crumbs.itemListElement.length, 2);
+  assert.equal(crumbs.itemListElement[1].item, `${SITE_URL}/guides/disposable-email-testing`);
+});

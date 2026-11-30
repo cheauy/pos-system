@@ -23,8 +23,24 @@ export const webApplicationSchema = {
   applicationCategory: "UtilitiesApplication", operatingSystem: "Any", inLanguage: ["en", "km"],
   browserRequirements: "Requires JavaScript for the live inbox. Educational content is available without JavaScript.",
   isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  screenshot: `${SITE_URL}/opengraph-image`,
+  softwareHelp: `${SITE_URL}/guides/disposable-email-testing`,
+  publisher: { "@type": "Organization", name: "Temp Mailbox", url: `${SITE_URL}/` },
   featureList: ["Disposable email", "Receive OTP online", "Automated QA testing", "10-minute message expiry", "Khmer and English interface"],
 };
+
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: new URL(item.path, SITE_URL).href,
+    })),
+  };
+}
 
 export const webSiteSchema = {
   "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`,
