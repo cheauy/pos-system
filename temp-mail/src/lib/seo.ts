@@ -42,6 +42,36 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
   };
 }
 
+export function articleSchema({
+  title,
+  description,
+  path,
+  datePublished = "2026-11-30",
+  dateModified = "2026-11-30",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  datePublished?: string;
+  dateModified?: string;
+}) {
+  const url = new URL(path, SITE_URL).href;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: `${SITE_URL}/opengraph-image`,
+    inLanguage: "en",
+    datePublished,
+    dateModified,
+    author: { "@type": "Organization", name: "Temp Mailbox", url: `${SITE_URL}/` },
+    publisher: { "@type": "Organization", name: "Temp Mailbox", url: `${SITE_URL}/` },
+  };
+}
+
 export const webSiteSchema = {
   "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`,
   name: "Temp Mailbox", alternateName: ["TempMailbox", new URL(SITE_URL).hostname],

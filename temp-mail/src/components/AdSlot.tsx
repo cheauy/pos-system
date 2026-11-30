@@ -40,7 +40,7 @@ function AdSlot({ id, width, height, label, format = "banner" }: AdSlotProps) {
     <aside className={`ad-slot ${format === "native" ? "ad-native" : width === 728 ? "ad-leaderboard" : "ad-reader"}`} aria-label={label} data-ad-state={ad.status} aria-hidden={ad.status !== "ready"}>
       <div className="ad-slot-top"><span className="ad-label">{label}</span>{format !== "native" && <><span className={width === 728 ? "ad-desktop-size" : undefined}>{width} × {height}</span>{width === 728 && <span className="ad-mobile-size">320 × 50</span>}</>}</div>
       <div id={id} className="ad-placement" style={{ maxWidth: width, height: ad.height }} data-ad-width={width} data-ad-height={height}>
-        {active && <iframe ref={frame} className="ad-frame" src={`${AD_ORIGIN}/ads/${format === "native" ? "native" : width === 160 ? `sidebar-${height}` : width === 728 ? "leaderboard" : "inbox"}.html${format === "banner" && width === 728 ? `?size=${leaderboardSize}` : ""}`} title={label}
+        {active && <iframe ref={frame} className="ad-frame" src={`${AD_ORIGIN}/ads/${format === "native" ? "native" : width === 728 ? "leaderboard" : "inbox"}.html${format === "banner" && width === 728 ? `?size=${leaderboardSize}` : ""}`} title={label}
           width={width} height={ad.height} style={{ height: ad.height }} referrerPolicy="strict-origin"
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" scrolling="no" />
         }

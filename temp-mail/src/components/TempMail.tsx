@@ -14,7 +14,7 @@ import { fallbackUsername, fetchRealisticUsername } from "../lib/username.ts";
 import AdSlot from "./AdSlot";
 import Modal from "./Modal";
 
-const EmailReader = dynamic(() => import("./EmailReader"));
+const EmailReader = dynamic(() => import("./EmailReader"), { ssr: false });
 const subscribe = () => () => {};
 const STORAGE = "temp-mailbox:v1:";
 const API = "/api/webhook/improvmx";
@@ -240,7 +240,7 @@ function WorkspaceShell(props: WorkspaceShellProps) {
         </div>
       </header>
 
-      <main className="main-container">
+      <div className="main-container">
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} />{t.badge}</div>
           <h1>{t.heading} <span className="hero-accent">{t.headingAccent}</span></h1>
@@ -464,7 +464,7 @@ function WorkspaceShell(props: WorkspaceShellProps) {
             ))}
           </div>
         </section>
-      </main>
+      </div>
 
       {modal && (
         <Modal title={t.delete} closeLabel={t.close} onClose={onCloseModal}>

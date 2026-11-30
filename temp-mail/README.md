@@ -112,7 +112,7 @@ DNS checks refresh every minute. Google DNS is tried first; Cloudflare DNS is a 
 
 ## Ads
 
-Adsterra units are served for `temp-mailbox.app` (migrated from website **6182414**; replace unit keys once `temp-mailbox.app` is approved in Adsterra). Adult ads are disabled. Six units are installed:
+Adsterra units are served for `temp-mailbox.app` (migrated from website **6182414**; replace unit keys once `temp-mailbox.app` is approved in Adsterra). Adult ads are disabled. Four units are installed:
 
 | Placement | Adsterra unit | Size |
 | --- | --- | --- |
@@ -120,10 +120,6 @@ Adsterra units are served for `temp-mailbox.app` (migrated from website **618241
 | Mobile leaderboard | 32141337 | 320×50 |
 | Inbox column | 32141338 | 300×250 |
 | Native widget | 32142139 | Responsive |
-| Gemini left sidebar | 32159027 | 160×600 |
-| Gemini right sidebar | 32159028 | 160×300 |
-
-The two Gemini units run once per page visit in separate `public/ads/sidebar-600.html` and `sidebar-300.html` documents. They load only when the initial viewport is at least 1280px wide, stay beside the article, and hide below that width without replacing frames. A phone visit loads neither sidebar unit; expanding that visit to desktop requires a new navigation to load them. Short desktop windows use normal scrolling instead of sticky positioning. No refresh timer or ad click is added. Revenue depends on genuine traffic and advertiser demand; active units do not guarantee earnings.
 
 `AdSlot` is memoized and embeds a fixed frame on the separate `https://temp-mailbox-two.vercel.app` origin. The approved tags run inside `public/ads/leaderboard.html` and `public/ads/inbox.html`, never in the inbox document. Both iframe attributes and HTTP CSP sandbox allow scripts and their own origin because Adsterra writes into a nested frame. Browser origin isolation prevents access to the Temp Mailbox document and its local storage; the app passes no inbox addresses, messages or OTPs to the ads. Ad URLs on the main domain redirect to the separate origin. Referrers expose only origins. The rest of the app retains `X-Frame-Options: DENY`; ad documents use CSP to allow embedding by Temp Mailbox.
 
@@ -141,9 +137,7 @@ The crawlable footer links to bilingual Privacy Policy, Terms, About, Abuse/Repo
 
 The homepage includes server-rendered educational content with more than 600 English words before the FAQ and more than 500 Khmer words measured with Unicode-aware `Intl.Segmenter`. The six FAQs appear in both languages, with an FAQPage schema matching their English questions and answers exactly. It remains readable by crawlers without JavaScript. Poppins renders English and Hanuman renders Khmer. The head contains bilingual description text, a canonical URL, OpenGraph and Twitter cards, a generated 1200×630 PNG, and a factual WebApplication JSON-LD entity. Language sections share one canonical URL; no nonexistent language routes or review ratings are advertised.
 
-`/robots.txt` permits public-page crawling by all user agents and points to `/sitemap.xml`. Inbox API and ad documents are excluded from crawling. The sitemap lists eight URLs: the homepage, five information pages, `/guides/disposable-email-testing` and `/gemini`, with their content update dates. Every information page and guide has its own canonical metadata. Email addresses and inbox API URLs are never sitemap entries. Submit `https://temp-mailbox.app/sitemap.xml` in the verified Google Search Console property, then inspect the homepage and guide URLs. Sitemap submission does not guarantee indexing, ranking or a particular CPM.
-
-The Gemini header and footer links open `/gemini`, a server-rendered gallery of 11 owner-provided photos titled "Gemini AI Pro 12month & 24month". Uploaded images 2–12 appear in their original order under bold Step 1–11 headings; image 1 is only the header-placement reference. Images live under `public/gemini/photo-01.png` through `photo-11.png` and open at full size through Next.js Image. Payment-card identifiers in photos 6, 8 and 10 are redacted in the image assets themselves; the other originals remain unchanged. Normal Google account navigation and cautious cancellation guidance accompany the relevant photos. The displayed subscription includes a bundle, so the page does not claim that cancelling the whole subscription cancels only YouTube. No checkout-injection, false-billing or trial-stacking instructions are added, and offer availability is not verified.
+`/robots.txt` permits public-page crawling by all user agents and points to `/sitemap.xml`. Inbox API and ad documents are excluded from crawling. The sitemap lists nine URLs: the homepage (priority `1.0`), three guides (`/guides/disposable-email-testing`, `/guides/receive-otp-online`, `/guides/10-minute-mail`, priority `0.9`), and five information pages, with their content update dates. Every information page and guide has its own canonical metadata, BreadcrumbList, and Article structured data. Email addresses and inbox API URLs are never sitemap entries. Submit `https://temp-mailbox.app/sitemap.xml` in the verified Google Search Console property, then inspect the homepage and guide URLs. Sitemap submission does not guarantee indexing, ranking or a particular CPM.
 
 Metadata and visible articles describe free temp mail, receiving OTP online, a 10 minute mail alternative, and temp mail in Cambodia without promising privacy the app does not offer. Google decides indexing and rankings. FAQPage markup does not guarantee a rich result; Google generally limits FAQ rich results to well-known authoritative government and health sites: https://developers.google.com/search/docs/appearance/structured-data/faqpage . Adsterra determines fill, CPM, advertiser selection and revenue. No top ranking or CPM increase is promised. No Google AdSense scripts, placeholder containers or fabricated publisher records are installed.
 

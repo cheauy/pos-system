@@ -59,3 +59,93 @@ export const GUIDE_SECTIONS = [
     "Finally, remove the disposable fixture when your check is complete and record the result without copying unnecessary message contents into logs. Messages expire within 10 minutes and an inbox keeps at most 20, so use a controlled test store when you need repeatable expiry or flood tests. Keep long-term account recovery on a permanent mailbox. Treat this checklist as a practical manual test aid, and move to a private, deterministic mail test system when your volume, confidentiality or reliability requirements grow.",
   ] },
 ];
+
+export const GUIDE_PAGES = [
+  {
+    slug: "disposable-email-testing",
+    label: "Developer & QA testing guide",
+    title: "Disposable Email for Developer & QA Testing | Temp Mailbox",
+    description: "A practical checklist for authorized disposable email testing: isolate fixtures, verify OTPs, diagnose delivery and protect customer data.",
+  },
+  {
+    slug: "receive-otp-online",
+    label: "Receive OTP online guide",
+    title: "How to Receive OTP Codes Online with Temp Mail | Temp Mailbox",
+    description: "Step-by-step guide to receiving 4 to 8 digit verification codes online on tumnob.site with four-second live polling and safe public-inbox rules.",
+  },
+  {
+    slug: "10-minute-mail",
+    label: "10 minute mail guide",
+    title: "10 Minute Mail Guide: Expiry, Extensions & Privacy | Temp Mailbox",
+    description: "Understand how 10 minute temporary email works: 10-minute message TTL, 20-message cap, energy timer extensions, and when to use permanent mail.",
+  },
+] as const;
+
+export const OTP_GUIDE_SECTIONS = [
+  {
+    title: "1. Choose a fresh address before requesting a code",
+    paragraphs: [
+      "When you need to receive an OTP online for a short product trial, newsletter preview, or one-time sign-up form, start by creating a distinct address on tumnob.site. You can copy the instant address displayed on the CRT console or press New Random to generate a readable two-digit username. Using a fresh address for each task keeps incoming verification emails easy to identify, reduces clutter in the Loot Inbox, and prevents older messages from getting mixed up with your current request.",
+      "Before pasting the address into another service, verify that the third-party website permits disposable addresses and check that the username follows standard formatting rules: one to sixty-four letters, numbers, dots, underscores, or hyphens without consecutive dots. Temp Mailbox normalizes addresses to lowercase automatically so typing mixed case in a registration form still routes cleanly to the same inbox. Remember that choosing a human-style name makes the address easier to read, not private or reserved exclusively for you.",
+      "If you are testing multiple forms side by side on mobile, you can also open the Temp Mailbox Telegram Mini App or switch usernames cleanly in the console without clearing an earlier inbox unless you press Delete Now. Keep your chosen full address visible on screen until the verification flow completes so you never mistype a letter or paste an outdated address from clipboard history.",
+    ],
+  },
+  {
+    title: "2. Keep the inbox open for four-second live updates",
+    paragraphs: [
+      "Temp Mailbox polls the inbox every four seconds whenever the browser tab is visible, pausing background requests when you switch away to save mobile data and stay comfortably within the shared 30-requests-per-minute IP limit. Keeping the inbox open or returning directly to the tab after submitting a verification form lets new messages appear promptly without hammering the Refresh button.",
+      "When a message arrives, the reader inspects the subject and sanitized body to highlight likely four-to-eight-digit verification codes while preserving leading zeroes, such as codes beginning with 00 or 000. Always open the full message and check the sender name, subject line, receipt time, and surrounding instructions before copying a code, because automated extraction is a convenience reading aid rather than proof that a sender is trustworthy or that a numeric string is definitely your OTP.",
+      "Both the inbox list row and the centered OTP Hero Box inside the Message Reader offer one-tap copy buttons so you can transfer codes into mobile sign-up screens without retyping digits or losing leading zeroes. On the desktop and mobile web console, copying an address or OTP also updates your local XP progress bar purely as a lightweight browser preference.",
+    ],
+  },
+  {
+    title: "3. Protect sensitive accounts and respect public limits",
+    paragraphs: [
+      "Every temporary inbox on temp-mailbox.app is public and receive-only. Anyone who knows or guesses the exact address can view or delete its messages, even when the username looks like a real person's name. Never use a disposable inbox for banking, payment wallets, government portals, healthcare records, password resets, cloud backups, or any account you expect to keep long term.",
+      "Before rendering HTML emails, the viewer strips scripts, event handlers, forms, remote tracking images, links, and inline styles to reduce active security risks and tracking pixels. Messages expire automatically within 10 minutes, and each inbox retains at most 20 messages before older entries are evicted. If you are waiting for a delayed OTP, you can extend the console energy timer up to 60 minutes, though previously expired server messages cannot be recovered.",
+      "Additionally, our application logs do not record recipient addresses, message bodies, or verification codes in diagnostic output. However, hosting and inbound email infrastructure maintain their own operational records under separate policies, so temporary mail should never be treated as anonymous or encrypted communication.",
+    ],
+  },
+  {
+    title: "4. Troubleshoot missing verification emails",
+    paragraphs: [
+      "If an expected OTP does not show up within a minute, confirm the exact local-part and @tumnob.site domain you entered on the sending website. Check whether the sender rejects disposable domains, blocks free mail routes, or requires clicking a resend button after a short cooldown period. Remember that Temp Mailbox cannot send outgoing email, reset external passwords, or bypass a third-party website's registration policies.",
+      "When finished with a short verification check, use Delete Now to clear the public inbox immediately so nobody opening the same address within the 10-minute window sees your confirmation email. If you are in Cambodia or prefer Khmer navigation, switch the header toggle at any time between English and Khmer (ភាសាខ្មែរ) without losing your active inbox or interrupting live message polling.",
+    ],
+  },
+];
+
+export const TEN_MIN_GUIDE_SECTIONS = [
+  {
+    title: "1. How the 10-minute inbox timer and message TTL work",
+    paragraphs: [
+      "A 10 minute mail service gives you a disposable mailbox designed strictly for short-lived verification tasks. On Temp Mailbox, every delivered message has a strict 10-minute server time-to-live (TTL) measured from its receipt timestamp, and each inbox stores up to 20 recent messages. Once 10 minutes pass, or once you press Delete Now, the message is removed from storage and cannot be restored through the application.",
+      "On screen, the Energy Timer tracks your active browsing session starting at 10 minutes. Pressing +10 min refills the countdown timer up to a 60-minute console ceiling so your browser stays ready while waiting on a slow sender. Note that extending the UI timer keeps your local address active and visible; it does not extend the 10-minute server retention window of emails that have already arrived.",
+      "When the timer hits zero, the console displays an expiration notice so you can immediately press +10 min to keep listening on the same address or press New Random to start with a fresh username and a clean 10-minute session.",
+    ],
+  },
+  {
+    title: "2. Switching inboxes vs clearing an existing address",
+    paragraphs: [
+      "Editing the username field or rolling New Random switches your view to a different @tumnob.site inbox without deleting messages stored under the previous address. This behavior makes it straightforward to compare separate test runs or separate quick sign-ups without losing an email you already received within the past few minutes.",
+      "If you want to erase all currently stored messages for a specific address before leaving a shared computer or ending a QA session, click Delete Now and confirm deletion. Clearing an inbox removes its stored messages immediately, resets your local countdown to 10 minutes, and stops those messages from appearing again.",
+      "Your browser stores only lightweight local preferences—your active address, selected language, light or dark theme, sound toggle, and XP counter—in local storage. Temp Mailbox runs on an isolated receiving domain (tumnob.site) separate from the web application hostname (temp-mailbox.app) and never passes inbox addresses, email bodies, or verification codes to advertising frames.",
+    ],
+  },
+  {
+    title: "3. Choosing between 10 minute mail and a permanent mailbox",
+    paragraphs: [
+      "Disposable 10-minute addresses are well suited for evaluating an optional newsletter, checking a one-time demo download, or running low-volume manual verification tests with synthetic fixtures. They help keep marketing clutter out of your primary inbox and reduce how often your everyday email address is shared across unfamiliar signup forms or short-lived trial portals.",
+      "By contrast, any account tied to money, cloud storage, work identity, social recovery, software licenses, or recurring receipts requires a private, password-protected permanent mailbox with multi-factor authentication. Because public temporary inboxes have no login or ownership lock, never rely on a 10 minute mail address for long-term account access, password recovery, or confidential correspondence.",
+      "Some websites also maintain disposable-domain filters and refuse temporary addresses altogether. Temp Mailbox focuses on clean DNS configuration and honest deliverability reporting on tumnob.site rather than promising that every third-party service will accept disposable email.",
+    ],
+  },
+  {
+    title: "4. Mobile access in browser and Telegram Mini App",
+    paragraphs: [
+      "Temp Mailbox works natively on desktop and mobile browsers in both English and Khmer, with responsive layouts, high-contrast light and dark modes, and single-tap copy buttons for your address and detected OTP codes. Whether you open the homepage directly or follow a guide link, the workspace renders server-side for fast initial paint and predictable layout stability.",
+      "For quick mobile access inside Telegram, you can also open the dedicated Temp Mailbox Telegram Mini App, which connects to the same @tumnob.site receiving infrastructure without adding any permanent account requirement. Whichever interface you choose, treat public temporary inboxes strictly as disposable utilities: verify the expected sender, copy only the code or confirmation you need, clear finished inboxes promptly, and keep important credentials inside a private mailbox you control.",
+      "If you run automated staging workflows or need deterministic retention longer than 10 minutes, use our developer checklist on the QA testing guide or route test mail to a private mail capture server you control. Keeping 10 minute mail focused on quick manual sign-ups and low-volume checks ensures predictable speed, simple cleanup, and a clean separation from your everyday personal inbox.",
+    ],
+  },
+];

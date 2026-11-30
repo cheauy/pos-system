@@ -6,10 +6,10 @@ import SiteFooter from "../components/SiteFooter";
 import SiteFooterShell from "../components/SiteFooterShell";
 import "./globals.css";
 
-const hanuman = Hanuman({ subsets: ["khmer"], variable: "--font-hanuman", display: "swap" });
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
-const silkscreen = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-pixel", display: "swap" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-mono", display: "swap" });
+const hanuman = Hanuman({ subsets: ["khmer"], weight: ["400", "700"], variable: "--font-hanuman", display: "swap" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-poppins", display: "swap" });
+const silkscreen = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], preload: false, variable: "--font-pixel", display: "swap" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["700"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

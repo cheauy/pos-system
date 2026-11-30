@@ -23,49 +23,6 @@ function component(path, imports) {
   return compiledModule.exports;
 }
 
-test("Gemini rails load two distinct approved units on desktop only and never reload on resize or rerender", async () => {
-  const originals = new Map(["window", "document", "IS_REACT_ACT_ENVIRONMENT"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
-  try {
-    for (const width of [390, 1279, 1280, 1920]) {
-      const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mailbox.app/gemini" });
-      dom.window.innerWidth = width;
-      for (const key of originals.keys()) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: key === "IS_REACT_ACT_ENVIRONMENT" ? true : dom.window[key] });
-      const imports = { react: React, "react/jsx-runtime": jsx };
-      const ads = component("../src/components/AdSlot.tsx", imports);
-      const rails = component("../src/components/GeminiAds.tsx", { ...imports, "./AdSlot": ads });
-      const root = createRoot(dom.window.document.getElementById("root"));
-      try {
-        await React.act(async () => root.render(React.createElement(rails.default)));
-        const frames = [...dom.window.document.querySelectorAll("iframe")];
-        assert.equal(frames.length, width >= 1280 ? 2 : 0);
-        if (frames.length) assert.deepEqual(frames.map(frame => frame.src), ["https://temp-mailbox-two.vercel.app/ads/sidebar-600.html", "https://temp-mailbox-two.vercel.app/ads/sidebar-300.html"]);
-        dom.window.innerWidth = width >= 1280 ? 390 : 1920;
-        await React.act(async () => { dom.window.dispatchEvent(new dom.window.Event("resize")); root.render(React.createElement(rails.default)); });
-        assert.deepEqual([...dom.window.document.querySelectorAll("iframe")], frames);
-      } finally {
-        await React.act(async () => root.unmount());
-        dom.window.close();
-      }
-    }
-    for (const [height, key] of [[600, "634bbe2dde2e051f5ca22ff538f58a60"], [300, "62c47613cf89777578896bbdbc2de09b"]]) {
-      const html = readFileSync(new URL(`../public/ads/sidebar-${height}.html`, import.meta.url), "utf8");
-      // No external resources: test ads without generating impressions.
-      const dom = new JSDOM(html, { runScripts: "dangerously" });
-      try {
-        assert.equal(dom.window.atOptions.key, key);
-        assert.equal(dom.window.atOptions.height, height);
-        assert.equal(dom.window.atOptions.width, 160);
-        assert.equal(dom.window.document.querySelectorAll('script[src="/ads/banner.js"]').length, 1);
-      } finally { dom.window.close(); }
-    }
-  } finally {
-    for (const [key, descriptor] of originals) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-      else delete globalThis[key];
-    }
-  }
-});
-
 test("actual inbox polling, message arrival and emptying preserve homepage ad frames below live inbox", async (t) => {
   const dom = new JSDOM("<div id='root'></div>", { url: "https://temp-mailbox.app", pretendToBeVisual: true });
   const originals = new Map();
