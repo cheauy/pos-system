@@ -112,14 +112,14 @@ DNS checks refresh every minute. Google DNS is tried first; Cloudflare DNS is a 
 
 ## Ads
 
-Adsterra units are served for `temp-mailbox.app` (migrated from website **6182414**; replace unit keys once `temp-mailbox.app` is approved in Adsterra). Adult ads are disabled. Four units are installed:
+Adsterra units are served for `temp-mailbox.app` (website **6242918**, `Other` category). Adult ads are disabled. Four units are configured:
 
 | Placement | Adsterra unit | Size |
 | --- | --- | --- |
-| Desktop leaderboard | 32141336 | 728×90 |
-| Mobile leaderboard | 32141337 | 320×50 |
-| Inbox column | 32141338 | 300×250 |
-| Native widget | 32142139 | Responsive |
+| Desktop leaderboard | 32588388 | 728×90 |
+| Mobile leaderboard | 32588389 | 320×50 |
+| Inbox (`inbox.html`) | 32588390 | 300×250 |
+| Native widget | 32588391 | Responsive |
 
 `AdSlot` is memoized and embeds a fixed frame on the separate `https://temp-mailbox-two.vercel.app` origin. The approved tags run inside `public/ads/leaderboard.html` and `public/ads/inbox.html`, never in the inbox document. Both iframe attributes and HTTP CSP sandbox allow scripts and their own origin because Adsterra writes into a nested frame. Browser origin isolation prevents access to the Temp Mailbox document and its local storage; the app passes no inbox addresses, messages or OTPs to the ads. Ad URLs on the main domain redirect to the separate origin. Referrers expose only origins. The rest of the app retains `X-Frame-Options: DENY`; ad documents use CSP to allow embedding by Temp Mailbox.
 

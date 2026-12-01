@@ -106,7 +106,7 @@ test("actual inbox polling, message arrival and emptying preserve homepage ad fr
 test("responsive banners select one approved tag without loading advertising in tests", async () => {
   const html = readFileSync(new URL("../public/ads/leaderboard.html", import.meta.url), "utf8");
   const loader = readFileSync(new URL("../public/ads/banner.js", import.meta.url), "utf8");
-  for (const [key, width] of [["048b77a3941fe2077fd51fe8629f5846", 728], ["1c8db8cef79dec02d56266967c1adc1e", 320]]) {
+  for (const [key, width] of [["8ca8d30c2217679bcc9bc663c910578c", 728], ["efcbed322c98b81a1c29ab1115d9d5b8", 320]]) {
     // External resources are disabled: no Adsterra requests or impressions in tests.
     const dom = new JSDOM(html, { url: `https://temp-mailbox-two.vercel.app/ads/leaderboard.html?size=${width === 728 ? "desktop" : "mobile"}`, runScripts: "dangerously", beforeParse: window => { window.innerWidth = 0; } });
     try {
