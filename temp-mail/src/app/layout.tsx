@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Hanuman, JetBrains_Mono, Poppins, Silkscreen } from "next/font/google";
 import { SITE_URL } from "../lib/config.ts";
 import { DESCRIPTION_EN, DESCRIPTION_KM, pageMetadata, SEO_TITLE, webApplicationSchema } from "../lib/seo.ts";
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${hanuman.variable} ${poppins.variable} ${silkscreen.variable} ${jetbrainsMono.variable}`}><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationSchema).replace(/</g, "\\u003c") }} /></head><body>{children}<SiteFooterShell><SiteFooter /></SiteFooterShell></body></html>;
+  return <html lang="en" className={`${hanuman.variable} ${poppins.variable} ${silkscreen.variable} ${jetbrainsMono.variable}`}><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationSchema).replace(/</g, "\\u003c") }} /></head><body>{children}<SiteFooterShell><SiteFooter /></SiteFooterShell><Analytics /></body></html>;
 }
